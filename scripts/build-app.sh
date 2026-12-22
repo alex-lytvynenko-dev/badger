@@ -1,5 +1,6 @@
 #!/bin/bash
 # Builds build/Badger.app. Usage: scripts/build-app.sh [release|debug]
+# With UNIVERSAL=1 it runs on Apple silicon and Intel Macs. OUT is the folder to build into.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -7,19 +8,27 @@ NAME="Badger"
 BUNDLE_ID="com.olytvynenko.badger"
 VERSION="1.0.0"
 CONFIG="${1:-release}"
-APP="build/$NAME.app"
+OUT="${OUT:-build}"
+APP="$OUT/$NAME.app"
+BUILD=(swift build -c "$CONFIG" --product TunnelApp)
+if [ "${UNIVERSAL:-}" = 1 ]; then
+  BUILD+=(--arch arm64 --arch x86_64 --scratch-path .build/universal)
+fi
 
-swift build -c "$CONFIG" --product TunnelApp
-BIN="$(swift build -c "$CONFIG" --product TunnelApp --show-bin-path)/TunnelApp"
+"${BUILD[@]}"
+BIN="$("${BUILD[@]}" --show-bin-path)/TunnelApp"
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/$NAME"
+if [ "$CONFIG" = release ]; then
+  strip -S -x "$APP/Contents/MacOS/$NAME"   # debug symbols hold folder names of the Mac it was built on
+fi
 
 # The app icon itself: Night Express, with its simplified drawing at the smaller sizes.
 # There are no pictures under 64 pixels on purpose: macOS puts a grey plate around those,
 # but scales the 64 pixel one down cleanly.
-SET=build/AppIcon.iconset
+SET="$OUT/AppIcon.iconset"
 rm -rf "$SET" && mkdir -p "$SET"
 picture() { sips -z "$2" "$2" "Icons/$1.png" --out "$SET/icon_$3.png" >/dev/null; }
 picture night-express-small 64 32x32@2x

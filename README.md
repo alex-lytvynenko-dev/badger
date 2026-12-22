@@ -12,6 +12,14 @@ A small Mac app that keeps SSH tunnels open. If the remote computer goes down, B
 - Tunnels that were open when you quit are opened again at the next launch.
 - Five icons to choose from in Settings.
 
+## Install
+
+1. Download **[Badger.dmg](https://github.com/alex-lytvynenko-dev/badger/releases/latest/download/Badger.dmg)**, open it, and drag Badger to Applications.
+2. Open Badger. The first time, macOS says it can't verify the app, because Badger isn't registered with Apple. Click **Done**, not Move to Trash.
+3. Open **System Settings, Privacy & Security**, scroll down to the message about Badger, and click **Open Anyway**. You need to do this only once.
+
+Badger runs on Apple silicon and Intel Macs with macOS 14 or later. On macOS 14, control-click Badger and choose **Open** instead of steps 2 and 3.
+
 ## Build and run
 
 Needs macOS 14 or later and Apple's command line tools (`xcode-select --install`). Xcode isn't needed.
@@ -21,7 +29,7 @@ scripts/build-app.sh
 open build/Badger.app
 ```
 
-To install it, drag `build/Badger.app` to Applications.
+To install it, drag `build/Badger.app` to Applications. `scripts/make-dmg.sh` makes the installer, `build/release/Badger.dmg`.
 
 ## Signing in
 
