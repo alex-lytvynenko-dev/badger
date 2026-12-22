@@ -50,7 +50,7 @@ extension TunnelState {
         case .off: "circle"
         case .connecting: "ellipsis.circle"
         case .up: "checkmark.circle.fill"
-        case .waiting: "exclamationmark.circle"
+        case .waiting, .failed: "exclamationmark.circle"
         }
     }
 
@@ -59,7 +59,7 @@ extension TunnelState {
         case .off: .secondary
         case .connecting: .orange
         case .up: .green
-        case .waiting: .red
+        case .waiting, .failed: .red
         }
     }
 
@@ -68,7 +68,8 @@ extension TunnelState {
         case .off: "Off"
         case .connecting: "Connecting…"
         case .up: "Up"
-        case .waiting: "Down"
+        case .waiting: "Down, trying again"
+        case .failed: "Down"
         }
     }
 }

@@ -11,7 +11,7 @@ import Testing
         TestServer.banner(port: t.forwards[0].listenPort)?.hasPrefix("SSH-2.0") == true
     }
     private func problem(_ r: TunnelRunner) -> Problem? {
-        if case .waiting(let p, _) = r.state { p } else { nil }
+        r.state.problem
     }
 
     @Test(arguments: [Forward.Kind.local, .remote])
@@ -91,6 +91,37 @@ import Testing
         r.reconnect()
         #expect(await eventually(within: 10) { r.state.isUp && r.processID != old })
         #expect(carriesData(t))
+        r.stop()
+    }
+
+    @Test func withoutAutoReconnectItStaysDownUntilAsked() async throws {
+        try await server.start()
+        var t = server.tunnel()
+        t.autoReconnect = false
+        let r = TunnelRunner(tunnel: t, settings: server.settings())
+        r.start()
+        #expect(await eventually(within: 10) { r.state.isUp })
+        server.stop()
+        #expect(await eventually(within: 10) { r.state.problem != nil })
+        try await server.start()
+        r.retryIfWaiting()
+        try? await Task.sleep(for: .seconds(2))
+        guard case .failed = r.state else { Issue.record("\(r.state)"); return }
+        r.reconnect()
+        #expect(await eventually(within: 10) { r.state.isUp })
+
+        // Switching it on while the tunnel is down brings the tunnel back.
+        server.stop()
+        #expect(await eventually(within: 10) { r.state.problem != nil })
+        try await server.start()
+        t.autoReconnect = true
+        r.update(t)
+        #expect(await eventually(within: 10) { r.state.isUp })
+        // Changing only this setting must not interrupt a working tunnel.
+        let process = r.processID
+        t.autoReconnect = false
+        r.update(t)
+        #expect(r.state.isUp && r.processID == process)
         r.stop()
     }
 

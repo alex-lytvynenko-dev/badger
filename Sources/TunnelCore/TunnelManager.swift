@@ -20,6 +20,8 @@ public final class TunnelManager: ObservableObject {
     private let store: TunnelStore
     private let settings: SSHSettings
     private var shuttingDown = false
+    /// Held while a tunnel is open.
+    private var activity: (any NSObjectProtocol)?
 
     public init(store: TunnelStore, settings: SSHSettings = SSHSettings()) {
         self.store = store
@@ -46,7 +48,7 @@ public final class TunnelManager: ObservableObject {
     public var overall: OverallState {
         let states = runners.values.map(\.state).filter(\.isActive)
         if states.isEmpty { return .off }
-        if states.contains(where: { if case .waiting = $0 { true } else { false } }) { return .down }
+        if states.contains(where: { $0.problem != nil }) { return .down }
         return states.contains(.connecting) ? .connecting : .up
     }
 
@@ -148,7 +150,10 @@ public final class TunnelManager: ObservableObject {
     private func runner(for tunnel: Tunnel) -> TunnelRunner {
         if let runner = runners[tunnel.id] { return runner }
         let runner = TunnelRunner(tunnel: tunnel, settings: settings)
-        runner.onChange = { [weak self] in self?.objectWillChange.send() }
+        runner.onChange = { [weak self] in
+            self?.objectWillChange.send()
+            self?.updateActivity()
+        }
         runner.onProcess = { [weak self] pid, running in
             guard let self else { return }
             self.processes[String(pid)] = running ? LeftoverProcesses.commandLine(of: pid) : nil
@@ -158,12 +163,24 @@ public final class TunnelManager: ObservableObject {
         return runner
     }
 
+    /// macOS may slow down the timers of apps nobody is looking at. This keeps the retries on time
+    /// while a tunnel is open, and still lets the Mac go to sleep.
+    private func updateActivity() {
+        if activeCount > 0, activity == nil {
+            activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Keeping SSH tunnels open")
+        } else if activeCount == 0, let ended = activity {
+            ProcessInfo.processInfo.endActivity(ended)
+            activity = nil
+        }
+    }
+
     private func persist() {
         guard !shuttingDown else { return }
         var stored = StoredTunnels()
         stored.saved = saved
         stored.recent = recent
         stored.open = (saved + recent).map(\.id).reduce(into: []) { ids, id in
+            if case .failed = state(id) { return }
             if state(id).isActive && !ids.contains(id) { ids.append(id) }
         }
         stored.processes = processes

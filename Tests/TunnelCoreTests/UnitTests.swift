@@ -150,6 +150,14 @@ private func sample(_ change: (inout Tunnel) -> Void = { _ in }) -> Tunnel {
         m.shutDown()
     }
 
+    @Test func filesFromTheFirstVersionStillOpen() throws {
+        var json = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(sample())) as? [String: Any])
+        #expect(json.removeValue(forKey: "autoReconnect") != nil)
+        let old = try JSONDecoder().decode(Tunnel.self, from: JSONSerialization.data(withJSONObject: json))
+        #expect(old.autoReconnect)
+        #expect(old.host == "example.com")
+    }
+
     @Test func unreadableFileIsKept() throws {
         let store = makeStore()
         let dir = store.file.deletingLastPathComponent()

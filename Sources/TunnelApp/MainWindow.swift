@@ -70,7 +70,7 @@ struct MainWindow: View {
 
     private func trustMessage(_ tunnel: Tunnel) -> String {
         var text = "This Mac hasn't connected to \(tunnel.destination) before. Trust it only if its key matches the one the remote computer has."
-        if case .waiting(.unknownHost(let key?), _) = manager.state(tunnel.id) { text += "\n\n\(key)" }
+        if case .unknownHost(let key?) = manager.state(tunnel.id).problem { text += "\n\n\(key)" }
         return text
     }
 }
@@ -114,11 +114,14 @@ struct TunnelRow: View {
                 Text(seconds > 0 ? "Trying again in \(seconds) s" : "Trying again…")
                     .font(.callout).foregroundStyle(.secondary).monospacedDigit()
             }
+        case .failed(let problem):
+            Text(problem.message).font(.callout).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+            Text("Auto-reconnect is off for this tunnel").font(.callout).foregroundStyle(.secondary)
         }
     }
 
     @ViewBuilder private var buttons: some View {
-        if case .waiting(.unknownHost, _) = state {
+        if case .unknownHost = state.problem {
             Button("Trust…") { model.askingToTrust = tunnel }
         } else if state.isActive {
             Button("Reconnect") { manager.reconnect(tunnel.id) }.help("Drop the connection and connect again now")

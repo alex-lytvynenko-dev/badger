@@ -6,6 +6,7 @@ A small Mac app that keeps SSH tunnels open. If the remote computer goes down, B
 - Each tunnel shows its own status and, when it is down, the reason.
 - **Reconnect** restores a tunnel by hand.
 - **Saved** holds the tunnels you want to keep. **Recent** holds the last ten you used, saved or not.
+- Each tunnel has its own **Reconnect automatically** switch, on by default.
 - Local, remote and SOCKS forwarding, and several tunnels at once.
 - Tunnels that were open when you quit are opened again at the next launch.
 - Five icons to choose from in Settings.
@@ -41,6 +42,12 @@ If a computer on your local network can't be reached, check that Badger is allow
 | The remote computer is down | A new attempt 1, 2, then every 5 seconds after the last one ended; an attempt lasts up to 10 seconds |
 | The Mac wakes or the network returns | A new attempt at once |
 | The sign-in is refused | Slower attempts, up to 5 minutes apart, so that the server doesn't block you |
+
+To see what happened to your tunnels in the last hour:
+
+```bash
+/usr/bin/log show --last 1h --predicate 'subsystem == "com.olytvynenko.badger"'
+```
 
 ## Development
 

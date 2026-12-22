@@ -49,9 +49,11 @@ public struct Tunnel: Codable, Hashable, Sendable, Identifiable {
     /// Empty means the default keys and the ssh agent.
     public var identityFile: String
     public var forwards: [Forward]
+    /// Connect again without being asked whenever the connection is lost.
+    public var autoReconnect: Bool
 
     public init(id: UUID = UUID(), name: String = "", host: String = "", user: String = "",
-                port: Int? = nil, identityFile: String = "", forwards: [Forward] = [Forward()]) {
+                port: Int? = nil, identityFile: String = "", forwards: [Forward] = [Forward()], autoReconnect: Bool = true) {
         self.id = id
         self.name = name
         self.host = host
@@ -59,6 +61,20 @@ public struct Tunnel: Codable, Hashable, Sendable, Identifiable {
         self.port = port
         self.identityFile = identityFile
         self.forwards = forwards
+        self.autoReconnect = autoReconnect
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        host = try c.decode(String.self, forKey: .host)
+        user = try c.decode(String.self, forKey: .user)
+        port = try c.decodeIfPresent(Int.self, forKey: .port)
+        identityFile = try c.decode(String.self, forKey: .identityFile)
+        forwards = try c.decode([Forward].self, forKey: .forwards)
+        // Not in files written by version 1.0.
+        autoReconnect = try c.decodeIfPresent(Bool.self, forKey: .autoReconnect) ?? true
     }
 
     public var displayName: String { name.isEmpty ? destination : name }
@@ -75,6 +91,7 @@ public struct Tunnel: Codable, Hashable, Sendable, Identifiable {
             var t = t
             t.id = other.id
             t.name = ""
+            t.autoReconnect = true
             t.forwards = t.forwards.map { var f = $0; f.id = other.id; return f }
             return t
         }

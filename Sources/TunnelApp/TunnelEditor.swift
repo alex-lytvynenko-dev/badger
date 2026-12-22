@@ -76,6 +76,12 @@ struct TunnelEditor: View {
                         Button("Choose…", action: chooseKey)
                     }
                 }
+                Section {
+                    Toggle(isOn: $draft.tunnel.autoReconnect) {
+                        Text("Reconnect automatically")
+                        Text("Restores the tunnel when the remote computer is back")
+                    }
+                }
                 ForEach($draft.rows) { $row in
                     ForwardFields(row: $row, onRemove: draft.rows.count > 1 ? { draft.rows.removeAll { $0.id == row.id } } : nil)
                 }

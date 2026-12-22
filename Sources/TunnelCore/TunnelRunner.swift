@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 public enum TunnelState: Equatable, Sendable {
     case off
@@ -6,9 +7,29 @@ public enum TunnelState: Equatable, Sendable {
     case up(since: Date)
     /// Down, and trying again at `retryAt`.
     case waiting(Problem, retryAt: Date)
+    /// Down, and staying down until someone reconnects it: auto-reconnect is off.
+    case failed(Problem)
 
     public var isUp: Bool { if case .up = self { true } else { false } }
     public var isActive: Bool { self != .off }
+
+    /// Why the tunnel is down, if it is.
+    public var problem: Problem? {
+        switch self {
+        case .waiting(let problem, _), .failed(let problem): problem
+        case .off, .connecting, .up: nil
+        }
+    }
+
+    fileprivate var logText: String {
+        switch self {
+        case .off: "off"
+        case .connecting: "connecting"
+        case .up: "up"
+        case .waiting(let problem, let date): "down, trying again in \(Int(date.timeIntervalSinceNow.rounded())) s: \(problem.message)"
+        case .failed(let problem): "down, not trying again: \(problem.message)"
+        }
+    }
 }
 
 /// Keeps one tunnel open: runs ssh, watches it, and starts it again whenever it ends.
@@ -16,7 +37,11 @@ public enum TunnelState: Equatable, Sendable {
 public final class TunnelRunner {
     public private(set) var tunnel: Tunnel
     public private(set) var state: TunnelState = .off {
-        didSet { if state != oldValue { onChange() } }
+        didSet {
+            guard state != oldValue else { return }
+            Self.log.notice("\(self.tunnel.displayName, privacy: .private(mask: .hash)): \(self.state.logText, privacy: .public)")
+            onChange()
+        }
     }
     public private(set) var warning: String? {
         didSet { if warning != oldValue { onChange() } }
@@ -25,6 +50,7 @@ public final class TunnelRunner {
     /// Told about every ssh process, so that one left behind by a crash can be cleaned up later.
     public var onProcess: (_ pid: Int32, _ running: Bool) -> Void = { _, _ in }
 
+    private static let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "TunnelCore", category: "tunnel")
     private let settings: SSHSettings
     private var process: Process?
     private var output = SSHOutput(expectedRemoteForwards: 0)
@@ -75,7 +101,18 @@ public final class TunnelRunner {
     public func update(_ newTunnel: Tunnel) {
         let same = newTunnel.connectsLike(tunnel)
         tunnel = newTunnel
-        if wanted && !same { reconnect() }
+        guard wanted else { return }
+        if !same {
+            reconnect()
+        } else if let problem = state.problem {
+            // Auto-reconnect may have been switched while the tunnel is down.
+            if case .failed = state, tunnel.autoReconnect {
+                reconnect()
+            } else if !tunnel.autoReconnect {
+                retryTask?.cancel()
+                state = .failed(problem)
+            }
+        }
     }
 
     /// The Mac woke up or the network changed: don't sit out the rest of a delay.
@@ -181,10 +218,14 @@ public final class TunnelRunner {
     private func failed(_ problem: Problem) {
         failures += 1
         warning = nil
+        guard tunnel.autoReconnect else {
+            state = .failed(problem)
+            return
+        }
         let delay = settings.retry.delay(after: problem, failures: failures)
         state = .waiting(problem, retryAt: Date().addingTimeInterval(delay))
         retryTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(delay))
+            try? await Task.sleep(for: .seconds(delay), tolerance: .zero)
             guard !Task.isCancelled else { return }
             self?.connectNow()
         }
