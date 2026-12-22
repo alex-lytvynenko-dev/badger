@@ -59,3 +59,7 @@ swift test
 ```
 
 Tunnels are stored in `~/Library/Application Support/Badger/tunnels.json`. `BADGER_DATA_DIR` and `BADGER_SSH_CONFIG` point the app at another folder and SSH config. The icons are drawn in `Icons/*.svg`; run `swift scripts/render-icons.swift` after changing one. A debug build (`scripts/build-app.sh debug`) started with `BADGER_SNAPSHOT_DIR` saves pictures of its windows there and quits.
+
+## License
+
+[MIT](LICENSE)
