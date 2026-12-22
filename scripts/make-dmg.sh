@@ -14,5 +14,5 @@ ditto "$OUT/Badger.app" "$CONTENT/Badger.app"
 ln -s /Applications "$CONTENT/Applications"
 hdiutil create -quiet -volname Badger -srcfolder "$CONTENT" -fs HFS+ -format UDZO "$DMG"
 hdiutil verify -quiet "$DMG"
-rm -rf "$CONTENT"
+rm -rf "$CONTENT" "$OUT/Badger.app"   # or macOS would list this copy among the installed apps
 echo "Made $DMG"
