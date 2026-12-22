@@ -1,9 +1,9 @@
 #!/bin/bash
-# Makes build/release/Badger.dmg, with an app for Apple silicon and Intel Macs.
+# Makes build.noindex/release/Badger.dmg, with an app for Apple silicon and Intel Macs.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-OUT=build/release
+OUT=build.noindex/release
 DMG="$OUT/Badger.dmg"
 CONTENT="$OUT/dmg"
 

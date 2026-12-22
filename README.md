@@ -26,10 +26,10 @@ Needs macOS 14 or later and Apple's command line tools (`xcode-select --install`
 
 ```bash
 scripts/build-app.sh
-open build/Badger.app
+open build.noindex/Badger.app
 ```
 
-To install it, drag `build/Badger.app` to Applications. `scripts/make-dmg.sh` makes the installer, `build/release/Badger.dmg`.
+To install it, drag `build.noindex/Badger.app` to Applications. `scripts/make-dmg.sh` makes the installer, `build.noindex/release/Badger.dmg`.
 
 ## Signing in
 

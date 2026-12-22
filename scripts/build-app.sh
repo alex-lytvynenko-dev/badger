@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds build/Badger.app. Usage: scripts/build-app.sh [release|debug]
+# Builds build.noindex/Badger.app. Usage: scripts/build-app.sh [release|debug]
 # With UNIVERSAL=1 it runs on Apple silicon and Intel Macs. OUT is the folder to build into.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -8,7 +8,8 @@ NAME="Badger"
 BUNDLE_ID="com.olytvynenko.badger"
 VERSION="1.0.0"
 CONFIG="${1:-release}"
-OUT="${OUT:-build}"
+# macOS leaves folders named .noindex out of its search, so a build is not listed as a second app.
+OUT="${OUT:-build.noindex}"
 APP="$OUT/$NAME.app"
 BUILD=(swift build -c "$CONFIG" --product TunnelApp)
 if [ "${UNIVERSAL:-}" = 1 ]; then
