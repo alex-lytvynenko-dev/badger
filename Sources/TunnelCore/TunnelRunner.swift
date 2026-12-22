@@ -54,10 +54,12 @@ public final class TunnelRunner {
     private let settings: SSHSettings
     private var process: Process?
     private var output = SSHOutput(expectedRemoteForwards: 0)
+    private var checkedConnection: Int?
     private var failures = 0
     private var wanted = false
     private var restarting = false
     private var abandoned = false
+    /// Holds for one attempt at the computer the person was asked about, never for a later one.
     private var trustNewHostKey = false
     private var retryTask: Task<Void, Never>?
     private var watchdog: Task<Void, Never>?
@@ -101,6 +103,7 @@ public final class TunnelRunner {
     public func update(_ newTunnel: Tunnel) {
         let same = newTunnel.connectsLike(tunnel)
         tunnel = newTunnel
+        if !same { trustNewHostKey = false }
         guard wanted else { return }
         if !same {
             reconnect()
@@ -151,10 +154,12 @@ public final class TunnelRunner {
         let pipe = Pipe()
         process.executableURL = URL(fileURLWithPath: settings.executable)
         process.arguments = SSHCommand.arguments(for: tunnel, settings: settings, trustNewHostKey: trustNewHostKey)
+        trustNewHostKey = false
         process.standardInput = FileHandle.nullDevice
         process.standardOutput = FileHandle.nullDevice
         process.standardError = pipe
         output = SSHOutput(expectedRemoteForwards: tunnel.forwards.count { $0.kind == .remote })
+        checkedConnection = nil
         abandoned = false
 
         // The main queue, unlike separate tasks, keeps the chunks in order.
@@ -196,10 +201,25 @@ public final class TunnelRunner {
         if output.isUp, state == .connecting {
             watchdog?.cancel()
             failures = 0
-            trustNewHostKey = false
             state = .up(since: Date())
         }
         warning = output.warning
+        if warning != nil, let connection = output.lastConnection, connection != checkedConnection {
+            checkedConnection = connection
+            checkLater(connection)
+        }
+    }
+
+    /// ssh reports a refused connection but not an accepted one. One that is still open after
+    /// a moment was accepted, so the target works again.
+    private func checkLater(_ connection: Int) {
+        let current = process
+        Task { [weak self, grace = settings.warningGrace] in
+            try? await Task.sleep(for: .seconds(grace))
+            guard let self, self.process === current, self.state.isUp else { return }
+            self.output.accepted(connection)
+            self.warning = self.output.warning
+        }
     }
 
     private func processEnded() {

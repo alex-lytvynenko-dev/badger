@@ -167,6 +167,30 @@ import Testing
         r.stop()
     }
 
+    @Test func trustDoesNotCarryOverToAnotherComputer() async throws {
+        let other = try TestServer()
+        try server.forgetHostKey(); try server.setAuthorized(false)
+        try other.forgetHostKey()
+        try await server.start(); try await other.start()
+        func unknown(_ r: TunnelRunner) -> Bool { if case .unknownHost = problem(r) { true } else { false } }
+
+        let r = TunnelRunner(tunnel: server.tunnel(), settings: server.settings())
+        r.start()
+        #expect(await eventually(within: 10) { unknown(r) })
+        r.trustHostAndReconnect()
+        #expect(await eventually(within: 10) { problem(r) == .signInRefused })
+        r.update(other.tunnel())
+        #expect(await eventually(within: 10) { unknown(r) })
+        #expect(try !String(contentsOf: server.path("known_hosts"), encoding: .utf8).contains(":\(other.port)"))
+
+        // The same when the address changes while the trusted attempt is about to start.
+        r.trustHostAndReconnect()
+        try server.forgetHostKey()
+        r.update(server.tunnel())
+        #expect(await eventually(within: 10) { unknown(r) })
+        r.stop()
+    }
+
     @Test func changedHostKeyIsNeverAccepted() async throws {
         try server.makeKey("host")
         try await server.start()
@@ -215,6 +239,39 @@ import Testing
         #expect(!carriesData(t))
         #expect(await eventually(within: 5) { r.warning != nil })
         #expect(r.state.isUp)
+        r.stop()
+    }
+
+    @Test(arguments: [false, true])
+    func warningGoesAwayWhenTheTargetWorks(_ connectionStaysOpen: Bool) async throws {
+        try await server.start()
+        let target = try TestServer()
+        var t = server.tunnel()
+        t.forwards[0].targetPort = target.port
+        let r = TunnelRunner(tunnel: t, settings: server.settings())
+        r.start()
+        #expect(await eventually(within: 10) { r.state.isUp })
+        #expect(!carriesData(t))
+        #expect(await eventually(within: 5) { r.warning != nil })
+        #expect(!carriesData(t))
+        try? await Task.sleep(for: .seconds(1))
+        #expect(r.warning != nil, "still refused, so the warning stays")
+
+        try await target.start()
+        if connectionStaysOpen {
+            let client = Process()
+            client.executableURL = URL(fileURLWithPath: "/usr/bin/nc")
+            client.arguments = ["127.0.0.1", String(t.forwards[0].listenPort)]
+            client.standardInput = Pipe()
+            client.standardOutput = FileHandle.nullDevice
+            try client.run()
+            #expect(await eventually(within: 5) { r.warning == nil })
+            #expect(client.isRunning)
+            client.terminate()
+        } else {
+            #expect(carriesData(t))
+            #expect(await eventually(within: 5) { r.warning == nil })
+        }
         r.stop()
     }
 

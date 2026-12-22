@@ -3,8 +3,16 @@ import Foundation
 /// Reads `ssh -v` output and works out whether the tunnel is up, or why it isn't.
 public struct SSHOutput: Sendable {
     public private(set) var isUp = false
-    /// Set while the tunnel is up but something behind it refused a connection.
+    /// Set while the tunnel is up but something behind it refused the last connection.
     public private(set) var warning: String?
+
+    /// Counts the connections made through the tunnel. Nil before the first.
+    public private(set) var lastConnection: Int?
+
+    /// Connections in progress by ssh's channel number, with the listening port each came in on.
+    private var connections: [Int: (number: Int, port: Int)] = [:]
+    private var incomingPort: Int?
+    private var warningPort: Int?
 
     private let expectedRemoteForwards: Int
     private var remoteForwardsReady = 0
@@ -34,6 +42,21 @@ public struct SSHOutput: Sendable {
         return .other(lastPlainLine ?? "SSH stopped without giving a reason.")
     }
 
+    /// Drops the warning if this connection is still open and uses the port the warning is about.
+    public mutating func accepted(_ connection: Int) {
+        if let port = connections.values.first(where: { $0.number == connection })?.port { targetWorks(port) }
+    }
+
+    private mutating func targetWorks(_ port: Int) {
+        guard port == warningPort else { return }
+        warning = nil
+        warningPort = nil
+    }
+
+    private static func channel(_ line: String) -> Int? {
+        line.components(separatedBy: "channel ").dropFirst().first.flatMap { Int($0.prefix { $0.isNumber }) }
+    }
+
     private mutating func read(_ line: String) {
         if line.hasPrefix("debug") {
             readDebug(line)
@@ -50,6 +73,18 @@ public struct SSHOutput: Sendable {
             remoteForwardsReady += 1
         } else if line.hasPrefix("debug1: Server host key: ") {
             fingerprint = String(line.dropFirst("debug1: Server host key: ".count))
+        } else if line.hasPrefix("debug1: Connection to port ") {
+            incomingPort = Int(line.dropFirst("debug1: Connection to port ".count).prefix { $0.isNumber })
+        } else if line.hasPrefix("debug1: channel "), let channel = Self.channel(line) {
+            if line.contains(": new "), let port = incomingPort {
+                let number = (lastConnection ?? 0) + 1
+                lastConnection = number
+                connections[channel] = (number, port)
+                incomingPort = nil
+            } else if line.contains(": free: "), let ended = connections.removeValue(forKey: channel) {
+                // A refused connection was taken out when ssh reported it, so this one was accepted.
+                targetWorks(ended.port)
+            }
         }
     }
 
@@ -57,6 +92,7 @@ public struct SSHOutput: Sendable {
         func has(_ text: String) -> Bool { line.localizedCaseInsensitiveContains(text) }
 
         if line.hasPrefix("channel "), has("open failed") {
+            warningPort = Self.channel(line).flatMap { connections.removeValue(forKey: $0)?.port }
             warning = "The tunnel is up, but its target refused a connection" + (line.components(separatedBy: "open failed: ").last.map { ": \($0)" } ?? "")
             return
         }

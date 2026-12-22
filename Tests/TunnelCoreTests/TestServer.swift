@@ -92,6 +92,7 @@ final class TestServer {
         s.keepAliveInterval = 1
         s.keepAliveCount = 2
         s.connectTimeout = 2
+        s.warningGrace = 0.5
         s.retry.transient = [0.2, 0.5]
         s.retry.signIn = [0.5]
         return s

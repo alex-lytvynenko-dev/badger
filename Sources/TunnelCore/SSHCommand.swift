@@ -10,6 +10,8 @@ public struct SSHSettings: Sendable {
     public var connectTimeout = 10
     /// An attempt that hasn't come up after this long is abandoned.
     public var attemptTimeout: TimeInterval = 45
+    /// How long a connection through the tunnel must last to show that its target works again.
+    public var warningGrace: TimeInterval = 3
     public var retry = RetryPolicy()
 
     public init() {}
