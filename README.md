@@ -1,4 +1,9 @@
-# Badger
+<p align="center"><img src="docs/images/night-express.png" width="180" alt="Badger's icon: a badger as a night train coming out of a tunnel"></p>
+
+<h1 align="center">Badger</h1>
+
+<p align="center"><b>Keeps your SSH tunnels open.</b><br>
+<a href="https://github.com/alex-lytvynenko-dev/badger/releases/latest/download/Badger.dmg">Download for Mac</a></p>
 
 A small Mac app that keeps SSH tunnels open. If the remote computer goes down, Badger keeps trying and restores the tunnel within seconds of it coming back.
 
@@ -10,7 +15,8 @@ A small Mac app that keeps SSH tunnels open. If the remote computer goes down, B
 - Each tunnel has its own **Reconnect automatically** switch, on by default.
 - Local, remote and SOCKS forwarding, and several tunnels at once.
 - Tunnels that were open when you quit are opened again at the next launch.
-- Five icons to choose from in Settings.
+
+<p align="center"><img src="docs/images/window.png" width="620" alt="Badger's window with saved and recent tunnels"></p>
 
 ## Install
 
@@ -19,6 +25,18 @@ A small Mac app that keeps SSH tunnels open. If the remote computer goes down, B
 3. Open **System Settings, Privacy & Security**, scroll down to the message about Badger, and click **Open Anyway**. You need to do this only once.
 
 Badger runs on Apple silicon and Intel Macs with macOS 14 or later. On macOS 14, control-click Badger and choose **Open** instead of steps 2 and 3.
+
+## Pick your badger
+
+Night Express, Grand Portal, Métro Garden, Halo or Stained Glass: choose the Dock icon in Settings.
+
+<p align="center">
+<img src="docs/images/night-express.png" width="150" alt="Night Express" title="Night Express">
+<img src="docs/images/grand-portal.png" width="150" alt="Grand Portal" title="Grand Portal">
+<img src="docs/images/metro-garden.png" width="150" alt="Métro Garden" title="Métro Garden">
+<img src="docs/images/halo.png" width="150" alt="Halo" title="Halo">
+<img src="docs/images/stained-glass.png" width="150" alt="Stained Glass" title="Stained Glass">
+</p>
 
 ## Build and run
 
