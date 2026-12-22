@@ -19,6 +19,7 @@ struct MenuBarMenu: View {
         }
 
         Divider()
+        if let version = model.newVersion { Link("Download \(AppModel.name) \(version)…", destination: Release.page) }
         Button("New Tunnel…") { openWindow(id: "main"); model.newTunnel() }
         Button("Show \(AppModel.name)") { openWindow(id: "main"); model.showWindow() }
         Toggle("Open at Login", isOn: Binding(get: { model.opensAtLogin }, set: { model.opensAtLogin = $0 }))

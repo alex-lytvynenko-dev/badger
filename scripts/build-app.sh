@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 
 NAME="Badger"
 BUNDLE_ID="com.olytvynenko.badger"
-VERSION="1.0.0"
+VERSION="1.0.1"
 CONFIG="${1:-release}"
 # macOS leaves folders named .noindex out of its search, so a build is not listed as a second app.
 OUT="${OUT:-build.noindex}"
@@ -58,7 +58,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
-  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleVersion</key><string>$VERSION</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
   <key>NSHighResolutionCapable</key><true/>

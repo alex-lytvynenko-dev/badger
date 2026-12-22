@@ -40,6 +40,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         AppModel.shared.iconTheme.apply()
         AppModel.shared.watchNetworkAndSleep()
+        AppModel.shared.watchForNewVersion()
         #if DEBUG
         Snapshots.takeIfAsked()
         #endif

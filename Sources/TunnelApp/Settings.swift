@@ -51,6 +51,10 @@ struct SettingsView: View {
         Form {
             Section {
                 Toggle("Open at login", isOn: Binding(get: { model.opensAtLogin }, set: { model.opensAtLogin = $0 }))
+                Toggle(isOn: $model.checksForNewVersion) {
+                    Text("Check for new versions")
+                    Text("Asks GitHub once a day. You decide whether to download.")
+                }
             }
             Section {
                 HStack(alignment: .top, spacing: 8) {

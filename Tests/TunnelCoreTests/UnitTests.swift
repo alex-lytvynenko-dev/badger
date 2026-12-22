@@ -83,10 +83,38 @@ private func sample(_ change: (inout Tunnel) -> Void = { _ in }) -> Tunnel {
         #expect(o.warning?.hasSuffix("Connection refused") == true)
     }
 
+    @Test func aWarningBelongsToOnePort() {
+        var o = SSHOutput(expectedRemoteForwards: 0)
+        func open(_ port: Int, _ channel: Int) -> String {
+            "debug1: Connection to port \(port) forwarding to h port 1 requested.\ndebug1: channel \(channel): new direct-tcpip [direct-tcpip]\n"
+        }
+        func free(_ channel: Int) -> String { "debug1: channel \(channel): free: direct-tcpip, nchannels 3\n" }
+        o.append(Data((open(81, 4) + "channel 4: open failed: connect failed: Connection refused\n" + free(4)).utf8))
+        #expect(o.warning != nil)
+        o.append(Data((open(82, 4) + free(4)).utf8))
+        #expect(o.warning != nil, "another port says nothing about this one")
+        o.append(Data((open(81, 4) + free(4)).utf8))
+        #expect(o.warning == nil)
+    }
+
     @Test func delays() {
         let p = RetryPolicy()
         #expect((1...5).map { p.delay(after: .timedOut, failures: $0) } == [1, 2, 5, 5, 5])
         #expect((1...4).map { p.delay(after: .signInRefused, failures: $0) } == [15, 60, 300, 300])
+    }
+}
+
+@Suite struct ReleaseTests {
+    @Test(arguments: [("1.0.2", "1.0.1", true), ("1.0.10", "1.0.9", true), ("1.1", "1.0.9", true), ("2.0.0", "1.9.9", true),
+                      ("1.0.1", "1.0.1", false), ("1.0", "1.0.0", false), ("1.0.0", "1.0.1", false), ("next", "1.0.1", false), ("1.0.2", "", false)])
+    func newer(_ version: String, _ current: String, _ expected: Bool) {
+        #expect(Release.isNewer(version, than: current) == expected)
+    }
+
+    @Test func answers() {
+        #expect(Release.version(in: Data(#"{"tag_name": "v1.0.1", "name": "x"}"#.utf8)) == "1.0.1")
+        #expect(Release.version(in: Data(#"{"message": "API rate limit exceeded"}"#.utf8)) == nil)
+        #expect(Release.version(in: Data(#"{"tag_name": "<b>"}"#.utf8)) == nil)
     }
 }
 

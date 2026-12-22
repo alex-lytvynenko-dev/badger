@@ -21,6 +21,16 @@ final class AppModel: ObservableObject {
     @Published var askingToDelete: Tunnel?
     @Published var loginItemError: String?
 
+    /// A version newer than this one, once there is one.
+    @Published private(set) var newVersion: String?
+
+    @Published var checksForNewVersion = UserDefaults.standard.object(forKey: "checksForNewVersion") as? Bool ?? true {
+        didSet {
+            UserDefaults.standard.set(checksForNewVersion, forKey: "checksForNewVersion")
+            watchForNewVersion()
+        }
+    }
+
     @Published var iconTheme = IconTheme.saved {
         didSet {
             iconTheme.save()
@@ -71,6 +81,26 @@ final class AppModel: ObservableObject {
         network.start(queue: .main)
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { AppModel.shared.manager.networkMayBeBack() }
+        }
+    }
+
+    // MARK: - New versions
+
+    private var versionTask: Task<Void, Never>?
+
+    /// Looks now and then every day. After a failed look, such as without a network, tries again in an hour.
+    func watchForNewVersion() {
+        versionTask?.cancel()
+        guard checksForNewVersion else { newVersion = nil; return }
+        let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        let feed = ProcessInfo.processInfo.environment["BADGER_RELEASE_FEED"].flatMap(URL.init) ?? Release.feed
+        versionTask = Task { [weak self] in
+            while !Task.isCancelled {
+                let latest = await Release.latestVersion(from: feed)
+                guard !Task.isCancelled else { return }
+                if let latest { self?.newVersion = Release.isNewer(latest, than: current) ? latest : nil }
+                try? await Task.sleep(for: .seconds(latest == nil ? 3600 : 86400))
+            }
         }
     }
 

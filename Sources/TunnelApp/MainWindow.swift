@@ -21,7 +21,12 @@ struct MainWindow: View {
             }
         }
         .frame(minWidth: 480, minHeight: 320)
-        .safeAreaInset(edge: .top, spacing: 0) { header }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            VStack(spacing: 0) {
+                header
+                if let version = model.newVersion { newVersionNotice(version) }
+            }
+        }
         .toolbar {
             Button { manager.reconnectAll() } label: { Label("Reconnect All", systemImage: "arrow.clockwise") }
                 .help("Reconnect all open tunnels now")
@@ -60,6 +65,17 @@ struct MainWindow: View {
         .background(.bar)
         .overlay(alignment: .bottom) { Divider() }
         .accessibilityElement(children: .combine)
+    }
+
+    private func newVersionNotice(_ version: String) -> some View {
+        HStack {
+            Label("\(AppModel.name) \(version) is available", systemImage: "arrow.down.circle.fill")
+            Spacer()
+            Link("Download", destination: Release.page)
+        }
+        .padding(.horizontal, 20).padding(.vertical, 8)
+        .background(.bar)
+        .overlay(alignment: .bottom) { Divider() }
     }
 
     private func hint(_ text: String) -> some View { Text(text).foregroundStyle(.secondary).padding(.vertical, 4) }

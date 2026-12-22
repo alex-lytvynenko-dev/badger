@@ -14,6 +14,7 @@ A small Mac app that keeps SSH tunnels open. If the remote computer goes down, B
 - The gear button next to a tunnel opens its settings, with everything you could set when creating it.
 - Each tunnel has its own **Reconnect automatically** switch, on by default.
 - Local, remote and SOCKS forwarding, and several tunnels at once.
+- Badger tells you when a new version is out. It asks GitHub once a day and sends nothing about you or your tunnels; you can switch this off in Settings.
 - Tunnels that were open when you quit are opened again at the next launch.
 
 <p align="center"><img src="docs/images/window.png" width="620" alt="Badger's window with saved and recent tunnels"></p>
@@ -57,7 +58,7 @@ Badger runs the `ssh` that comes with macOS, so your keys, ssh agent and `~/.ssh
 ssh-add --apple-use-keychain ~/.ssh/id_ed25519
 ```
 
-The first time you connect to a computer, Badger shows its key and asks whether you trust it. A computer reached through a jump host needs the jump host to be known already: connect to it once in Terminal.
+The first time you connect to a computer, Badger shows its key and asks whether you trust it. Your answer counts for that computer only. A computer reached through a jump host needs the jump host to be known already: connect to it once in Terminal.
 
 If a computer on your local network can't be reached, check that Badger is allowed in System Settings, Privacy & Security, Local Network.
 
@@ -84,7 +85,7 @@ To see what happened to your tunnels in the last hour:
 swift test
 ```
 
-Tunnels are stored in `~/Library/Application Support/Badger/tunnels.json`. `BADGER_DATA_DIR` and `BADGER_SSH_CONFIG` point the app at another folder and SSH config. The icons are drawn in `Icons/*.svg`; run `swift scripts/render-icons.swift` after changing one. A debug build (`scripts/build-app.sh debug`) started with `BADGER_SNAPSHOT_DIR` saves pictures of its windows there and quits.
+Tunnels are stored in `~/Library/Application Support/Badger/tunnels.json`. `BADGER_DATA_DIR` and `BADGER_SSH_CONFIG` point the app at another folder and SSH config, and `BADGER_RELEASE_FEED` at another source of the newest version. The icons are drawn in `Icons/*.svg`; run `swift scripts/render-icons.swift` after changing one. A debug build (`scripts/build-app.sh debug`) started with `BADGER_SNAPSHOT_DIR` saves pictures of its windows there and quits.
 
 ## License
 
