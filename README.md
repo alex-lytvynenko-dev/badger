@@ -2,6 +2,8 @@
 
 <h1 align="center">Badger</h1>
 
+<p align="center"><img src="https://img.shields.io/badge/macOS-14%2B-black?logo=apple" alt="Needs macOS 14 or later"></p>
+
 <p align="center"><b>Keeps your SSH tunnels open.</b><br>
 <a href="https://github.com/alex-lytvynenko-dev/badger/releases/latest/download/Badger.dmg">Download for Mac</a></p>
 
