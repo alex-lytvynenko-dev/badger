@@ -140,7 +140,6 @@ struct TunnelRow: View {
     }
 
     @ViewBuilder private var menuItems: some View {
-        Button("Settings…") { model.edit(tunnel) }
         Button("Duplicate…") { model.duplicate(tunnel) }
         if !manager.isSaved(tunnel.id) { Button("Add to Saved") { manager.save(tunnel) } }
         Divider()
