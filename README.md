@@ -1,0 +1,52 @@
+# Badger
+
+A small Mac app that keeps SSH tunnels open. If the remote computer goes down, Badger keeps trying and restores the tunnel within seconds of it coming back.
+
+- The menu bar icon shows whether your tunnels are up, connecting, down or off.
+- Each tunnel shows its own status and, when it is down, the reason.
+- **Reconnect** restores a tunnel by hand.
+- **Saved** holds the tunnels you want to keep. **Recent** holds the last ten you used, saved or not.
+- Local, remote and SOCKS forwarding, and several tunnels at once.
+- Tunnels that were open when you quit are opened again at the next launch.
+
+## Build and run
+
+Needs macOS 14 or later and Apple's command line tools (`xcode-select --install`). Xcode isn't needed.
+
+```bash
+scripts/build-app.sh
+open build/Badger.app
+```
+
+To install it, drag `build/Badger.app` to Applications.
+
+## Signing in
+
+Badger runs the `ssh` that comes with macOS, so your keys, ssh agent and `~/.ssh/config` all work, and an alias from that file can be used as the address. Passwords aren't supported, because a tunnel has to come back without anyone typing. For a key with a passphrase, store the passphrase in the keychain once:
+
+```bash
+ssh-add --apple-use-keychain ~/.ssh/id_ed25519
+```
+
+The first time you connect to a computer, Badger shows its key and asks whether you trust it. A computer reached through a jump host needs the jump host to be known already: connect to it once in Terminal.
+
+If a computer on your local network can't be reached, check that Badger is allowed in System Settings, Privacy & Security, Local Network.
+
+## How reconnecting works
+
+| Situation | What happens |
+| --- | --- |
+| The connection dies silently | Noticed after about 15 to 20 seconds |
+| The remote computer is down | A new attempt 1, 2, then every 5 seconds after the last one ended; an attempt lasts up to 10 seconds |
+| The Mac wakes or the network returns | A new attempt at once |
+| The sign-in is refused | Slower attempts, up to 5 minutes apart, so that the server doesn't block you |
+
+## Development
+
+`Sources/TunnelCore` holds the engine and the lists, `Sources/TunnelApp` the interface. The tests start a private SSH server on a free port and take it down, freeze it and bring it back.
+
+```bash
+swift test
+```
+
+Tunnels are stored in `~/Library/Application Support/Badger/tunnels.json`. `BADGER_DATA_DIR` and `BADGER_SSH_CONFIG` point the app at another folder and SSH config. A debug build (`scripts/build-app.sh debug`) started with `BADGER_SNAPSHOT_DIR` saves pictures of its windows there and quits.
