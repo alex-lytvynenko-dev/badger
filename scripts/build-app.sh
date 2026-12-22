@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 
 NAME="Badger"
 BUNDLE_ID="com.olytvynenko.badger"
-VERSION="1.0.1"
+VERSION="1.0.2"
 CONFIG="${1:-release}"
 # macOS leaves folders named .noindex out of its search, so a build is not listed as a second app.
 OUT="${OUT:-build.noindex}"
@@ -67,5 +67,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
-codesign --force --sign - "$APP"
+# macOS ties Open at Login to the app's signing requirement. By default that is the exact build,
+# so every update would lose the setting and be refused when changing it. This one fits all versions.
+codesign --force --sign - -r="designated => identifier \"$BUNDLE_ID\"" "$APP"
 echo "Built $APP"

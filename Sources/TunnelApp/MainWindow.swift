@@ -1,3 +1,4 @@
+import ServiceManagement
 import SwiftUI
 import TunnelCore
 
@@ -49,8 +50,11 @@ struct MainWindow: View {
             Text("“\(tunnel.displayName)” will be removed from the Saved list.")
         }
         .alert("Open at Login couldn't be changed", isPresented: present($model.loginItemError), presenting: model.loginItemError) { _ in
-            Button("OK") {}
-        } message: { Text($0) }
+            Button("Open Login Items") { SMAppService.openSystemSettingsLoginItems() }
+            Button("OK", role: .cancel) {}
+        } message: { error in
+            Text("macOS may still have an entry for an older \(AppModel.name). In Login Items, select \(AppModel.name) under Open at Login, remove it with the minus button, and try again.\n\n\(error)")
+        }
     }
 
     private var header: some View {
