@@ -1,11 +1,8 @@
-<p align="center"><img src="docs/images/night-express.png" width="180" alt="Badger's icon: a badger as a night train coming out of a tunnel"></p>
-
-<h1 align="center">Badger</h1>
+<p align="center"><img src="docs/images/badger.jpg" width="840" alt="Badger keeps your SSH tunnels open. Free and open source, for Mac."></p>
 
 <p align="center"><img src="https://img.shields.io/badge/macOS-14%2B-black?logo=apple" alt="Needs macOS 14 or later"></p>
 
-<p align="center"><b>Keeps your SSH tunnels open.</b><br>
-<a href="https://github.com/alex-lytvynenko-dev/badger/releases/latest/download/Badger.dmg">Download for Mac</a></p>
+<p align="center"><b><a href="https://github.com/alex-lytvynenko-dev/badger/releases/latest/download/Badger.dmg">Download for Mac</a></b></p>
 
 A small Mac app that keeps SSH tunnels open. If the remote computer goes down, Badger keeps trying and restores the tunnel within seconds of it coming back.
 
