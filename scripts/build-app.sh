@@ -16,11 +16,25 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/$NAME"
 
-if [ ! -f build/AppIcon.icns ] || [ scripts/make-icon.swift -nt build/AppIcon.icns ]; then
-  swift scripts/make-icon.swift build/AppIcon.iconset
-  iconutil -c icns build/AppIcon.iconset -o build/AppIcon.icns
-fi
-cp build/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+# The app icon itself: Night Express, with its simplified drawing at the smaller sizes.
+# There are no pictures under 64 pixels on purpose: macOS puts a grey plate around those,
+# but scales the 64 pixel one down cleanly.
+SET=build/AppIcon.iconset
+rm -rf "$SET" && mkdir -p "$SET"
+picture() { sips -z "$2" "$2" "Icons/$1.png" --out "$SET/icon_$3.png" >/dev/null; }
+picture night-express-small 64 32x32@2x
+picture night-express-small 128 128x128
+picture night-express 256 128x128@2x
+picture night-express 256 256x256
+picture night-express 512 256x256@2x
+picture night-express 512 512x512
+picture night-express 1024 512x512@2x
+iconutil -c icns "$SET" -o "$APP/Contents/Resources/AppIcon.icns"
+
+# The choices offered in Settings.
+for theme in night-express grand-portal metro-garden halo stained-glass; do
+  sips -z 512 512 "Icons/$theme.png" --out "$APP/Contents/Resources/$theme.png" >/dev/null
+done
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

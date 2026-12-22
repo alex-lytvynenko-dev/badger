@@ -21,6 +21,13 @@ final class AppModel: ObservableObject {
     @Published var askingToDelete: Tunnel?
     @Published var loginItemError: String?
 
+    @Published var iconTheme = IconTheme.saved {
+        didSet {
+            iconTheme.save()
+            iconTheme.apply()
+        }
+    }
+
     private let network = NWPathMonitor()
 
     private init() {

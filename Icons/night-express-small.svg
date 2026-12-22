@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Used at 16 and 32 points, where the full drawing turns to mush. -->
+  <defs>
+    <clipPath id="tile"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath>
+    <linearGradient id="dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16424f"/><stop offset="1" stop-color="#0a1420"/></linearGradient>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect x="100" y="100" width="824" height="824" fill="#1f7480"/>
+    <path d="M130,940V530A382,382 0 0 1 894,530V940Z" fill="#f3dfb6"/>
+    <path d="M200,940V530A312,312 0 0 1 824,530V940Z" fill="#d84f2f"/>
+    <path d="M270,940V530A242,242 0 0 1 754,530V940Z" fill="#0b0f18"/>
+    <path d="M512,310C660,310 730,420 730,560C730,680 650,740 620,850H404C374,740 294,680 294,560C294,420 364,310 512,310Z" fill="#fff6e2"/>
+    <path d="M452,316C464,480 456,680 440,850H410C396,740 336,680 336,560C336,430 380,340 452,316Z" fill="url(#dark)"/>
+    <path d="M572,316C560,480 568,680 584,850H614C628,740 688,680 688,560C688,430 644,340 572,316Z" fill="url(#dark)"/>
+    <circle cx="398" cy="552" r="62" fill="#ffc648"/><circle cx="626" cy="552" r="62" fill="#ffc648"/>
+    <path d="M420,770H604C604,840 560,872 512,872C464,872 420,840 420,770Z" fill="#0b0f18"/>
+  </g>
+</svg>

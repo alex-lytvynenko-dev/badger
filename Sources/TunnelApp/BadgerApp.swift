@@ -23,6 +23,10 @@ struct BadgerApp: App {
             }
         }
 
+        Settings {
+            SettingsView(model: model)
+        }
+
         MenuBarExtra {
             MenuBarMenu(model: model, manager: manager)
         } label: {
@@ -34,6 +38,7 @@ struct BadgerApp: App {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
+        AppModel.shared.iconTheme.apply()
         AppModel.shared.watchNetworkAndSleep()
         #if DEBUG
         Snapshots.takeIfAsked()

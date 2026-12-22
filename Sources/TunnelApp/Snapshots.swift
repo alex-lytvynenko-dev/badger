@@ -26,6 +26,15 @@ enum Snapshots {
             model.showWindow()
             try? await Task.sleep(for: .seconds(1))
             print("window closed: \(closed), tunnels still up: \(model.manager.upCount), window reopened: \(main() != nil)")
+            // Goes through the same property as a click, so the choice is saved for the next launch too.
+            if let pick = ProcessInfo.processInfo.environment["BADGER_PICK_ICON"].flatMap(IconTheme.init) { model.iconTheme = pick }
+            let settings = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(model: model)))
+            settings.makeKeyAndOrderFront(nil)
+            try? await Task.sleep(for: .seconds(1))
+            save(settings, to: directory.appendingPathComponent("settings.png"))
+            let icon = NSApp.applicationIconImage.tiffRepresentation.flatMap(NSBitmapImageRep.init(data:))
+            try? icon?.representation(using: .png, properties: [:])?.write(to: directory.appendingPathComponent("dock.png"))
+
             for state in [OverallState.off, .connecting, .up, .down] {
                 let icon = Image(nsImage: StatusIcon.image(for: state)).padding(4).background(.white)
                 let renderer = ImageRenderer(content: icon)

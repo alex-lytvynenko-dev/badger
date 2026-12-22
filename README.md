@@ -8,6 +8,7 @@ A small Mac app that keeps SSH tunnels open. If the remote computer goes down, B
 - **Saved** holds the tunnels you want to keep. **Recent** holds the last ten you used, saved or not.
 - Local, remote and SOCKS forwarding, and several tunnels at once.
 - Tunnels that were open when you quit are opened again at the next launch.
+- Five icons to choose from in Settings.
 
 ## Build and run
 
@@ -49,4 +50,4 @@ If a computer on your local network can't be reached, check that Badger is allow
 swift test
 ```
 
-Tunnels are stored in `~/Library/Application Support/Badger/tunnels.json`. `BADGER_DATA_DIR` and `BADGER_SSH_CONFIG` point the app at another folder and SSH config. A debug build (`scripts/build-app.sh debug`) started with `BADGER_SNAPSHOT_DIR` saves pictures of its windows there and quits.
+Tunnels are stored in `~/Library/Application Support/Badger/tunnels.json`. `BADGER_DATA_DIR` and `BADGER_SSH_CONFIG` point the app at another folder and SSH config. The icons are drawn in `Icons/*.svg`; run `swift scripts/render-icons.swift` after changing one. A debug build (`scripts/build-app.sh debug`) started with `BADGER_SNAPSHOT_DIR` saves pictures of its windows there and quits.
