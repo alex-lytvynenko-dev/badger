@@ -12,7 +12,7 @@ enum Snapshots {
             try? await Task.sleep(for: .seconds(4))
             save(NSApp.windows.first { $0.identifier?.rawValue == "main" }, to: directory.appendingPathComponent("window.png"))
             let model = AppModel.shared
-            model.editing = .init(tunnel: model.manager.saved.first ?? Tunnel(), isNew: true)
+            model.editing = .init(tunnel: model.manager.saved.first ?? Tunnel(), isNew: false)
             try? await Task.sleep(for: .seconds(1.5))
             save(NSApp.windows.first { $0.isSheet }, to: directory.appendingPathComponent("editor.png"))
             model.editing = nil

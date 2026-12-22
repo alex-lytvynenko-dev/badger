@@ -131,15 +131,18 @@ struct TunnelRow: View {
         } else {
             Button("Connect") { manager.connect(tunnel) }
         }
+        Button { model.edit(tunnel) } label: { Image(systemName: "gearshape") }
+            .help("Settings of this tunnel")
+            .accessibilityLabel("Settings")
         Menu { menuItems } label: { Image(systemName: "ellipsis") }
             .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
             .accessibilityLabel("More")
     }
 
     @ViewBuilder private var menuItems: some View {
-        Button("Edit…") { model.edit(tunnel) }
+        Button("Settings…") { model.edit(tunnel) }
         Button("Duplicate…") { model.duplicate(tunnel) }
-        if !manager.isSaved(tunnel.id) { Button("Save") { manager.save(tunnel) } }
+        if !manager.isSaved(tunnel.id) { Button("Add to Saved") { manager.save(tunnel) } }
         Divider()
         if inRecent {
             Button("Remove from Recent") { manager.deleteRecent(tunnel.id) }

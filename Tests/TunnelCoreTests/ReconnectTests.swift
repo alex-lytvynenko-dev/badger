@@ -218,6 +218,20 @@ import Testing
         r.stop()
     }
 
+    @Test func newSettingsApplyToAnOpenTunnel() async throws {
+        try await server.start()
+        let m = TunnelManager(store: TunnelStore(directory: server.path("data")), settings: server.settings())
+        let old = server.tunnel()
+        m.connect(old)
+        #expect(await eventually(within: 10) { m.overall == .up })
+        var new = old
+        new.forwards[0].listenPort = TestServer.freePort()
+        m.update(new)
+        #expect(await eventually(within: 10) { m.overall == .up && carriesData(new) })
+        #expect(!carriesData(old))
+        m.shutDown()
+    }
+
     @Test func leftoverProcessIsCleanedUpAtLaunch() async throws {
         try await server.start()
         let store = TunnelStore(directory: server.path("data"))

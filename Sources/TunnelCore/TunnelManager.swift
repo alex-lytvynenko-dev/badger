@@ -106,7 +106,14 @@ public final class TunnelManager: ObservableObject {
         } else {
             saved.append(tunnel)
         }
-        replaceInRecent(tunnel)
+        update(tunnel)
+    }
+
+    /// Changes the settings of a listed tunnel in every list it is in, without adding it to one.
+    /// An open tunnel reconnects if the change affects its connection.
+    public func update(_ tunnel: Tunnel) {
+        if let index = saved.firstIndex(where: { $0.id == tunnel.id }) { saved[index] = tunnel }
+        if let index = recent.firstIndex(where: { $0.id == tunnel.id }) { recent[index] = tunnel }
         runners[tunnel.id]?.update(tunnel)
         persist()
     }
@@ -120,10 +127,6 @@ public final class TunnelManager: ObservableObject {
     public func deleteRecent(_ id: UUID) {
         recent.removeAll { $0.id == id }
         closeIfUnlisted(id)
-    }
-
-    private func replaceInRecent(_ tunnel: Tunnel) {
-        if let index = recent.firstIndex(where: { $0.id == tunnel.id }) { recent[index] = tunnel }
     }
 
     private func closeIfUnlisted(_ id: UUID) {

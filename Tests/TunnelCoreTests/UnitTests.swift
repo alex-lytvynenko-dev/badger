@@ -130,6 +130,23 @@ private func sample(_ change: (inout Tunnel) -> Void = { _ in }) -> Tunnel {
         m.shutDown()
     }
 
+    @Test func changingSettingsKeepsATunnelInItsLists() {
+        let store = makeStore(), m = makeManager(store)
+        var onlyRecent = sample(), both = sample { $0.host = "other" }
+        m.connect(onlyRecent)
+        m.save(both)
+        m.connect(both)
+
+        onlyRecent.name = "new name"; onlyRecent.forwards[0].listenPort = 6000
+        both.user = "me"; both.autoReconnect = false
+        m.update(onlyRecent)
+        m.update(both)
+        #expect(m.saved == [both], "a tunnel that wasn't saved doesn't become saved")
+        #expect(m.recent == [both, onlyRecent])
+        #expect(store.load().recent == [both, onlyRecent])
+        m.shutDown()
+    }
+
     @Test func recentIsLimitedAndNewestFirst() {
         let m = makeManager(makeStore())
         for i in 1...15 {

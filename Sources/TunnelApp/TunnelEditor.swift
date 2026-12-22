@@ -65,6 +65,7 @@ struct TunnelEditor: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            Text(isNew ? "New Tunnel" : "Tunnel Settings").font(.headline).padding(.top, 16)
             Form {
                 Section("Remote computer") {
                     TextField("Name", text: $draft.tunnel.name, prompt: Text("Optional"))
@@ -107,12 +108,12 @@ struct TunnelEditor: View {
                     Button("Save and Connect") { finish { manager.save($0); manager.connect($0) } }
                         .keyboardShortcut(.defaultAction)
                 } else {
-                    Button("Save") { finish { manager.save($0) } }.keyboardShortcut(.defaultAction)
+                    Button("Save") { finish { manager.update($0) } }.keyboardShortcut(.defaultAction)
                 }
             }
             .padding()
         }
-        .frame(width: 540, height: 560)
+        .frame(width: 540, height: 620)
     }
 
     private func finish(_ action: (Tunnel) -> Void) {

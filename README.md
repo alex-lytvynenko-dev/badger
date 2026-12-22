@@ -6,6 +6,7 @@ A small Mac app that keeps SSH tunnels open. If the remote computer goes down, B
 - Each tunnel shows its own status and, when it is down, the reason.
 - **Reconnect** restores a tunnel by hand.
 - **Saved** holds the tunnels you want to keep. **Recent** holds the last ten you used, saved or not.
+- The gear button next to a tunnel opens its settings, with everything you could set when creating it.
 - Each tunnel has its own **Reconnect automatically** switch, on by default.
 - Local, remote and SOCKS forwarding, and several tunnels at once.
 - Tunnels that were open when you quit are opened again at the next launch.

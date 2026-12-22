@@ -37,6 +37,11 @@ struct MenuBarMenu: View {
             } else {
                 Button("Connect") { manager.connect(tunnel) }
             }
+            Button("Settings…") {
+                openWindow(id: "main")
+                model.showWindow()
+                model.edit(tunnel)
+            }
         } label: {
             Image(systemName: state.symbol)
             Text(tunnel.displayName)
